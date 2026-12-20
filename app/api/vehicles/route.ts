@@ -37,7 +37,6 @@ export async function GET() {
     const response = await fetch(endpoint, {
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
         Accept: "application/json",
       },
       cache: "no-store",
