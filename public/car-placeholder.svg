@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="صورة سيارة غير متوفرة">
+<rect width="1200" height="700" fill="#e9eef3"/>
+<path d="M0 520h1200v180H0z" fill="#dce3ea"/>
+<g fill="#9aa8b7"><path d="M270 445l75-135c18-33 47-52 85-58l285-37c43-6 83 8 111 39l111 124 74 22c26 8 44 31 44 58v48H170v-30c0-18 12-31 30-34z"/><path d="M425 282l-85 150h300V240z" fill="#cbd5df"/><path d="M675 238l-15 194h260L812 280c-22-25-51-38-84-42z" fill="#cbd5df"/></g>
+<circle cx="365" cy="506" r="65" fill="#526171"/><circle cx="365" cy="506" r="29" fill="#dce3ea"/>
+<circle cx="875" cy="506" r="65" fill="#526171"/><circle cx="875" cy="506" r="29" fill="#dce3ea"/>
+<text x="600" y="630" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" fill="#526171">AutoPro DZ</text></svg>
