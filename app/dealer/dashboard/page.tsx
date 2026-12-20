@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import VehicleImages from "./VehicleImages";
 import VehicleEditForm from "./VehicleEditForm";
+import VehicleLocationFields from "./VehicleLocationFields";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
 import { addVehicle, deleteVehicle, updateDealerProfile, updateLeadStatus, updateVehicle, updateVehicleStatus } from "./actions";
@@ -79,6 +80,7 @@ export default async function DealerDashboard({ searchParams }: Props) {
             <label>الوقود<select name="fuel" style={input}><option value="essence">بنزين</option><option value="diesel">ديزل</option><option value="gpl">غاز GPL</option><option value="hybrid">هجين</option><option value="electric">كهرباء</option></select></label>
             <label>ناقل الحركة<select name="transmission" style={input}><option value="manual">يدوي</option><option value="automatic">أوتوماتيكي</option></select></label>
             <label>الحالة<select name="condition" style={input}><option value="used">مستعملة</option><option value="new">جديدة</option></select></label>
+            <VehicleLocationFields />
             <label style={{ gridColumn: "1 / -1" }}>الوصف<textarea name="description" rows={3} style={input}/></label>
             <div><button style={button}>إضافة السيارة كمسودة</button></div>
           </form>
