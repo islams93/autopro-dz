@@ -10,11 +10,19 @@ export default function Home(){
  const [lang,setLang]=useState<"ar"|"fr">("ar");
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("all");
+ const [minPrice,setMinPrice]=useState("");
+ const [maxPrice,setMaxPrice]=useState("");
+ const [minYear,setMinYear]=useState("");
+ const [maxYear,setMaxYear]=useState("");
+ const [fuel,setFuel]=useState("all");
+ const [transmission,setTransmission]=useState("all");
+ const [searching,setSearching]=useState(false);
  const [menu,setMenu]=useState(false);
  const [saved,setSaved]=useState<string[]>([]);
  const [cars,setCars]=useState<Car[]>([]);
  const [loading,setLoading]=useState(true);
  const fr=lang==="fr";
+ const runSearch=async()=>{setSearching(true);try{const params=new URLSearchParams();if(query.trim())params.set("q",query.trim());if(category!=="all")params.set("category",category);if(minPrice)params.set("min_price",minPrice);if(maxPrice)params.set("max_price",maxPrice);if(minYear)params.set("min_year",minYear);if(maxYear)params.set("max_year",maxYear);if(fuel!=="all")params.set("fuel",fuel);if(transmission!=="all")params.set("transmission",transmission);const response=await fetch(`/api/vehicles?${params.toString()}`,{cache:"no-store"});if(!response.ok)throw new Error("search failed");const data=await response.json();setCars(Array.isArray(data)?data:[]);document.getElementById("cars")?.scrollIntoView({behavior:"smooth"});}catch(error){console.error(error);}finally{setSearching(false);}};
  useEffect(()=>{
   let active=true;
   fetch("/api/vehicles")
@@ -25,7 +33,7 @@ export default function Home(){
   return ()=>{active=false;};
  },[]);
  const t=(ar:string,frText:string)=>fr?frText:ar;
- const filtered=useMemo(()=>cars.filter(c=>(c.name.toLowerCase().includes(query.toLowerCase())||c.location.toLowerCase().includes(query.toLowerCase()))&&(category==="all"||c.category===category)),[query,category]);
+ const filtered=cars;
  return <main className={fr?"site french":"site"} dir={fr?"ltr":"rtl"}>
   <header className="topbar"><div className="container nav">
    <a className="brand" href="#"><span className="brand-mark"><CarFront size={23}/></span><span>Auto<span>Pro</span><small>DZ</small></span></a>
@@ -40,7 +48,18 @@ export default function Home(){
    <div className="hero-stats"><div><b>{cars.length}</b><span>{t("إعلان متاح حالياً","annonces disponibles")}</span></div><div><b>DZD</b><span>{t("الدينار الجزائري","Dinar algérien")}</span></div><div><b>🇩🇿</b><span>{t("السوق الجزائرية","Marché algérien")}</span></div></div>
   </div><div className="hero-caption"><span>01 / 03</span><span>{t("اكتشف. اختر. انطلق.","DÉCOUVREZ. CHOISISSEZ. PARTEZ.")}</span></div></section>
   <section className="search-wrap container"><div className="search-heading"><div><span className="kicker">{t("بحث ذكي","RECHERCHE INTELLIGENTE")}</span><h2>{t("ما السيارة التي تبحث عنها؟","Quelle voiture recherchez-vous ?")}</h2></div><span className="search-icon"><SlidersHorizontal/></span></div>
-   <div className="search-panel"><label className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("الماركة، الموديل أو الولاية...","Marque, modèle ou wilaya...")}/></label><label className="select-field"><span>{t("الفئة","Catégorie")}</span><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{t("جميع الفئات","Toutes catégories")}</option><option value="SUV">SUV</option><option value="Berline">{t("سيدان","Berline")}</option><option value="Citadine">{t("مدنية","Citadine")}</option></select><ChevronDown size={16}/></label><button className="search-btn" onClick={()=>document.getElementById("cars")?.scrollIntoView({behavior:"smooth"})}><Search size={18}/>{t("ابحث الآن","Rechercher")}</button></div>
+   <div className="search-panel advanced-search">
+    <label className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("الماركة أو الموديل...","Marque ou modèle...")}/></label>
+    <label className="select-field"><span>{t("الفئة","Catégorie")}</span><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{t("جميع الفئات","Toutes catégories")}</option><option value="SUV">SUV</option><option value="Berline">{t("سيدان","Berline")}</option><option value="Citadine">{t("مدنية","Citadine")}</option></select><ChevronDown size={16}/></label>
+    <label className="select-field"><span>{t("الوقود","Carburant")}</span><select value={fuel} onChange={e=>setFuel(e.target.value)}><option value="all">{t("كل الأنواع","Tous")}</option><option value="essence">{t("بنزين","Essence")}</option><option value="diesel">{t("ديزل","Diesel")}</option><option value="gpl">GPL</option><option value="hybrid">{t("هجين","Hybride")}</option><option value="electric">{t("كهربائي","Électrique")}</option></select><ChevronDown size={16}/></label>
+    <label className="select-field"><span>{t("ناقل الحركة","Transmission")}</span><select value={transmission} onChange={e=>setTransmission(e.target.value)}><option value="all">{t("الكل","Tous")}</option><option value="manual">{t("يدوي","Manuelle")}</option><option value="automatic">{t("أوتوماتيك","Automatique")}</option></select><ChevronDown size={16}/></label>
+    <input className="filter-input" type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder={t("أقل سعر (دج)","Prix min (DA)")}/>
+    <input className="filter-input" type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder={t("أقصى سعر (دج)","Prix max (DA)")}/>
+    <input className="filter-input" type="number" min="1950" max="2035" value={minYear} onChange={e=>setMinYear(e.target.value)} placeholder={t("من سنة","Année min")}/>
+    <input className="filter-input" type="number" min="1950" max="2035" value={maxYear} onChange={e=>setMaxYear(e.target.value)} placeholder={t("إلى سنة","Année max")}/>
+    <button className="search-btn" onClick={runSearch} disabled={searching}><Search size={18}/>{searching?t("جار البحث...","Recherche..."):t("ابحث الآن","Rechercher")}</button>
+    <button className="reset-search" onClick={()=>{setQuery("");setCategory("all");setMinPrice("");setMaxPrice("");setMinYear("");setMaxYear("");setFuel("all");setTransmission("all");fetch("/api/vehicles").then(r=>r.json()).then(d=>setCars(Array.isArray(d)?d:[]));}}>{t("إعادة ضبط","Réinitialiser")}</button>
+   </div>
   </section>
   <section className="inventory container" id="cars"><div className="section-head"><div><span className="kicker">{t("اختياراتنا","NOTRE SÉLECTION")}</span><h2>{t("سيارات تستحق اهتمامك","Des véhicules qui méritent votre attention")}</h2><p>{t("تصفح أحدث السيارات المتوفرة لدى شركائنا.","Parcourez les dernières offres de nos partenaires.")}</p></div><a href="#cars" className="text-link">{t("عرض جميع السيارات","Voir tout")} <ArrowLeft size={16}/></a></div>
    <div className="car-grid">{filtered.map(car=><article className="car-card" key={car.id}><div className="car-photo"><img src={car.image} alt={car.name}/>{car.tag&&<span className="car-tag">{car.tag}</span>}<button className={saved.includes(car.id)?"heart saved":"heart"} onClick={()=>setSaved(s=>s.includes(car.id)?s.filter(x=>x!==car.id):[...s,car.id])} aria-label="Save"><Heart size={18} fill={saved.includes(car.id)?"currentColor":"none"}/></button></div><div className="car-info"><div className="car-title"><h3>{car.name}</h3><span>{car.year}</span></div><div className="car-meta"><span><Gauge size={15}/>{car.km}</span><span><Fuel size={15}/>{car.fuel}</span><span><Settings2 size={15}/>{car.gearbox}</span></div><div className="car-bottom"><div><small>{t("السعر","PRIX")}</small><strong>{money(car.price)}</strong></div><span className="location"><MapPin size={14}/>{car.location}</span></div><a className="car-details-link" href={`/vehicles/${car.id}`}>{t("عرض التفاصيل","Voir les détails")} <ArrowUpRight size={16}/></a></div></article>)}</div>
