@@ -10,7 +10,7 @@ const cars:Car[] = [
  {id:3,name:"Dacia Duster Journey",year:2024,price:4950000,km:"7,500 كم",fuel:"ديزل",gearbox:"يدوي",location:"وهران",image:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1100&q=85",category:"SUV"},
  {id:4,name:"Peugeot 208 Allure",year:2021,price:3650000,km:"44,000 كم",fuel:"بنزين",gearbox:"يدوي",location:"قسنطينة",image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85",category:"Citadine"},
  {id:5,name:"Toyota Corolla",year:2023,price:5700000,km:"21,000 كم",fuel:"بنزين",gearbox:"أوتوماتيك",location:"البليدة",image:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1100&q=85",category:"Berline"},
- {id:6,name:"Kia Sportage GT Line",year:2022,price:6100000,km:"29,000 كم",fuel:"ديزل",gearbox:"أوتوماتيك",location:"تيزي وزو",image:"https://images.unsplash.com/photo-151 SUV?auto=format&fit=crop&w=1100&q=85",category:"SUV"}
+ {id:6,name:"Kia Sportage GT Line",year:2022,price:6100000,km:"29,000 كم",fuel:"ديزل",gearbox:"أوتوماتيك",location:"تيزي وزو",image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85",category:"SUV"}
 ];
 const money=(n:number)=>new Intl.NumberFormat("fr-DZ").format(n)+" دج";
 
