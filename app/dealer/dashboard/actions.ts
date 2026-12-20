@@ -45,6 +45,50 @@ export async function addVehicle(formData: FormData) {
   redirect("/dealer/dashboard?ok=1");
 }
 
+
+export async function updateVehicle(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const id = String(formData.get("vehicle_id") ?? "").trim();
+  const brand = String(formData.get("brand") ?? "").trim();
+  const model = String(formData.get("model") ?? "").trim();
+  const year = Number(formData.get("year"));
+  const price = Number(formData.get("price_dzd"));
+  const mileage = Number(formData.get("mileage_km") ?? 0);
+  const fuel = String(formData.get("fuel") ?? "");
+  const transmission = String(formData.get("transmission") ?? "");
+  const condition = String(formData.get("condition") ?? "");
+  const category = String(formData.get("category") ?? "other");
+  const description = String(formData.get("description") ?? "").trim();
+  const wilayaId = Number(formData.get("wilaya_id"));
+  const communeId = Number(formData.get("commune_id"));
+
+  if (!id || !brand || !model || !Number.isInteger(year) || year < 1950 || year > 2100 ||
+      !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(mileage) || mileage < 0 ||
+      !Number.isInteger(wilayaId) || wilayaId < 1 || !Number.isInteger(communeId) || communeId < 1) {
+    redirect("/dealer/dashboard?error=update");
+  }
+  if (!["essence","diesel","gpl","hybrid","electric"].includes(fuel) ||
+      !["manual","automatic"].includes(transmission) ||
+      !["new","used"].includes(condition) ||
+      !["SUV","Berline","Citadine","Utilitaire","Pickup","other"].includes(category)) {
+    redirect("/dealer/dashboard?error=update");
+  }
+
+  const [{ data: wilaya }, { data: commune }] = await Promise.all([
+    supabase.from("wilayas").select("id").eq("id", wilayaId).eq("is_active", true).maybeSingle(),
+    supabase.from("communes").select("id").eq("id", communeId).eq("wilaya_id", wilayaId).eq("is_active", true).maybeSingle(),
+  ]);
+  if (!wilaya || !commune) redirect("/dealer/dashboard?error=update");
+
+  const { error } = await supabase.from("vehicles").update({
+    brand, model, year, price_dzd: price, mileage_km: mileage, fuel, transmission,
+    condition, category, description: description || null, wilaya_id: wilayaId,
+    commune_id: communeId, updated_at: new Date().toISOString(),
+  }).eq("id", id).eq("dealer_id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=update");
+  redirect("/dealer/dashboard?ok=1");
+}
+
 export async function updateVehicleStatus(formData: FormData) {
   const { supabase, dealer } = await getActiveDealer();
   const id = String(formData.get("vehicle_id") ?? "");
