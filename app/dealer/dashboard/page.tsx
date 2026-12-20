@@ -8,15 +8,6 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
 
-type LeadRow = {
-  id: string;
-  customer_name: string;
-  customer_phone: string;
-  message: string | null;
-  status: string;
-  vehicles: { brand: string | null; model: string | null; year: number | null } | null;
-};
-
 const errors: Record<string,string> = {
   dealer: "لم يتم العثور على بيانات المعرض.",
   inactive: "حساب المعرض غير نشط. تواصل مع الإدارة.",
@@ -92,7 +83,7 @@ export default async function DealerDashboard({ searchParams }: Props) {
         </section>
         <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>طلبات الزبائن ({leads?.length ?? 0})</h2>
-          {!leads?.length ? <p style={{ color: "#667085" }}>لا توجد طلبات حتى الآن.</p> : <div style={{ display: "grid", gap: 12 }}>{leads.map((lead: LeadRow) => <article key={lead.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14 }}><strong>{lead.customer_name}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{lead.customer_phone} · {lead.vehicles?.brand ?? ""} {lead.vehicles?.model ?? ""} · {lead.status}</p>{lead.message && <p>{lead.message}</p>}<form action={updateLeadStatus} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><input type="hidden" name="lead_id" value={lead.id}/><select name="status" defaultValue={lead.status} style={{ ...input, width: "auto" }}><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="closed">مغلق</option></select><button style={button}>تحديث الطلب</button></form></article>)}</div>}
+          {!leads?.length ? <p style={{ color: "#667085" }}>لا توجد طلبات حتى الآن.</p> : <div style={{ display: "grid", gap: 12 }}>{leads.map((lead) => <article key={lead.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14 }}><strong>{lead.customer_name}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{lead.customer_phone} · {lead.vehicles?.[0]?.brand ?? ""} {lead.vehicles?.[0]?.model ?? ""} · {lead.status}</p>{lead.message && <p>{lead.message}</p>}<form action={updateLeadStatus} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><input type="hidden" name="lead_id" value={lead.id}/><select name="status" defaultValue={lead.status} style={{ ...input, width: "auto" }}><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="closed">مغلق</option></select><button style={button}>تحديث الطلب</button></form></article>)}</div>}
         </section>
       </div>
     </main>
