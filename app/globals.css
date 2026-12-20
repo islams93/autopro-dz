@@ -9,3 +9,5 @@
 
 /* Advanced vehicle search */
 .advanced-search{grid-template-columns:repeat(4,minmax(0,1fr))}.advanced-search .search-field{grid-column:span 2}.filter-input{height:56px;min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:0 14px;font:13px inherit;color:var(--ink);outline:0;background:#fff}.filter-input:focus,.search-field:focus-within,.select-field:focus-within{border-color:#91ad19}.advanced-search .search-btn{min-height:54px;justify-content:center}.reset-search{border:1px solid var(--line);border-radius:7px;background:#fff;color:#596579;font:600 13px inherit;cursor:pointer;padding:0 18px}.search-btn:disabled{opacity:.65;cursor:wait}@media(max-width:850px){.advanced-search{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-search .search-field{grid-column:span 2}}@media(max-width:620px){.advanced-search{grid-template-columns:1fr}.advanced-search .search-field{grid-column:auto}.advanced-search .search-btn,.reset-search{min-height:52px}}
+
+.select-field select:disabled{cursor:not-allowed;opacity:.5}.reset-search:hover{border-color:#91ad19;color:#718d0b}
