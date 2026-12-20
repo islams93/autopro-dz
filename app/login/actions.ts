@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -18,7 +19,8 @@ export async function login(formData: FormData) {
   const user = userData.user;
   if (!user) redirect("/login?error=invalid");
 
-  const { data: adminRole } = await supabase
+  const adminSupabase = createAdminClient();
+  const { data: adminRole } = await adminSupabase
     .from("admin_roles")
     .select("role")
     .eq("user_id", user.id)
