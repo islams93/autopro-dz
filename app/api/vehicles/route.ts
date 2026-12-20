@@ -88,7 +88,7 @@ export async function GET() {
         km: v.mileage_km == null
           ? "غير محدد"
           : `${new Intl.NumberFormat("fr-DZ").format(v.mileage_km)} كم`,
-        fuel: fuelLabels[v.fuel] ?? v.fuel,
+        fuel: v.fuel ? (fuelLabels[v.fuel] ?? v.fuel) : "غير محدد",
         gearbox: v.transmission === "automatic" ? "أوتوماتيك" : "يدوي",
         location: location || "الجزائر",
         image: images[0]?.image_url || "/car-placeholder.svg",
