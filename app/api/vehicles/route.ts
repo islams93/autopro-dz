@@ -62,14 +62,13 @@ export async function GET(request: Request) {
   const maxYear = filters.get("max_year");
   const fuel = filters.get("fuel");
   const transmission = filters.get("transmission");
-  if (q) { const safe = q.replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").trim().replace(/\\s+/g, " "); if (safe) endpoint.searchParams.set("or", `(brand.ilike.*${safe}*,model.ilike.*${safe}*)`); }
+  if (q) { const safe = q.replace(/[^\p{L}\p{N}\s-]/gu, " ").trim().replace(/\s+/g, " "); if (safe) endpoint.searchParams.set("or", `(brand.ilike.*${safe}*,model.ilike.*${safe}*)`); }
   const allowedCategories = ["SUV", "Berline", "Citadine", "Utilitaire", "Pickup", "other"];
   if (category && allowedCategories.includes(category)) endpoint.searchParams.set("category", `eq.${category}`);
   if (minPrice && Number.isFinite(Number(minPrice)) && Number(minPrice) >= 0) endpoint.searchParams.append("price_dzd", `gte.${Number(minPrice)}`);
   if (maxPrice && Number.isFinite(Number(maxPrice)) && Number(maxPrice) >= 0) endpoint.searchParams.append("price_dzd", `lte.${Number(maxPrice)}`);
   if (minYear && Number.isInteger(Number(minYear))) endpoint.searchParams.append("year", `gte.${Number(minYear)}`);
   if (maxYear && Number.isInteger(Number(maxYear))) endpoint.searchParams.append("year", `lte.${Number(maxYear)}`);
-  if (fuel) endpoint.searchParams.set("fuel", `eq.${fuel}`);
   if (fuel && ["essence", "diesel", "gpl", "hybrid", "electric"].includes(fuel)) endpoint.searchParams.set("fuel", `eq.${fuel}`);
   if (transmission && ["manual", "automatic"].includes(transmission)) endpoint.searchParams.set("transmission", `eq.${transmission}`);
   const wilayaId = filters.get("wilaya_id");
