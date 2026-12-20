@@ -38,9 +38,16 @@ export async function addVehicle(formData: FormData) {
   const condition = String(formData.get("condition") ?? "");
   const category = String(formData.get("category") ?? "other");
   const description = String(formData.get("description") ?? "").trim();
-  if (!brand || !model || !Number.isInteger(year) || year < 1950 || year > 2100 || !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(mileage) || mileage < 0) redirect("/dealer/dashboard?error=vehicle");
+  const wilayaId = Number(formData.get("wilaya_id"));
+  const communeId = Number(formData.get("commune_id"));
+  if (!brand || !model || !Number.isInteger(wilayaId) || wilayaId < 1 || !Number.isInteger(communeId) || communeId < 1 || !Number.isInteger(year) || year < 1950 || year > 2100 || !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(mileage) || mileage < 0) redirect("/dealer/dashboard?error=vehicle");
   if (!["essence","diesel","gpl","hybrid","electric"].includes(fuel) || !["manual","automatic"].includes(transmission) || !["new","used"].includes(condition) || !["SUV","Berline","Citadine","Utilitaire","Pickup","other"].includes(category)) redirect("/dealer/dashboard?error=vehicle");
-  const { error } = await supabase.from("vehicles").insert({ dealer_id: dealer.id, brand, model, year, price_dzd: price, mileage_km: mileage, fuel, transmission, condition, category, description: description || null, status: "draft" });
+  const [{ data: wilaya }, { data: commune }] = await Promise.all([
+    supabase.from("wilayas").select("id").eq("id", wilayaId).eq("is_active", true).maybeSingle(),
+    supabase.from("communes").select("id").eq("id", communeId).eq("wilaya_id", wilayaId).eq("is_active", true).maybeSingle(),
+  ]);
+  if (!wilaya || !commune) redirect("/dealer/dashboard?error=vehicle");
+  const { error } = await supabase.from("vehicles").insert({ dealer_id: dealer.id, brand, model, year, price_dzd: price, mileage_km: mileage, fuel, transmission, condition, category, description: description || null, wilaya_id: wilayaId, commune_id: communeId, status: "draft" });
   if (error) redirect("/dealer/dashboard?error=vehicle");
   redirect("/dealer/dashboard?ok=1");
 }
