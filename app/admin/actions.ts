@@ -26,14 +26,14 @@ export async function createDealer(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  let phone = String(formData.get("phone") ?? "").trim().replace(/[\\s()-]/g, "");
+  let phone = String(formData.get("phone") ?? "").trim().replace(/[\s()-]/g, "");
 
   if (!name || !email || password.length < 8 || !phone) {
     redirect("/admin?error=missing");
   }
 
   if (/^0[5-7][0-9]{8}$/.test(phone)) phone = "+213" + phone.slice(1);
-  if (!/^\\+213[0-9]{9}$/.test(phone)) redirect("/admin?error=phone");
+  if (!/^\+213[0-9]{9}$/.test(phone)) redirect("/admin?error=phone");
 
   const admin = await requireAdmin();
 
