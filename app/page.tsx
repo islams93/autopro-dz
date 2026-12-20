@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowUpRight, BadgeCheck, CarFront, ChevronDown, Gauge, Heart, Languages, MapPin, Menu, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Phone, Fuel, CalendarDays, X } from "lucide-react";
 
 type Car = { id:string; name:string; year:number; price:number; km:string; fuel:string; gearbox:string; location:string; image:string; tag?:string; category:string };
+type Wilaya = { id:number; name_ar:string; name_fr:string | null };
+type Commune = { id:number; wilaya_id:number; name_ar:string; name_fr:string | null };
 const money=(n:number)=>new Intl.NumberFormat("fr-DZ").format(n)+" دج";
 
 export default function Home(){
@@ -16,15 +18,20 @@ export default function Home(){
  const [maxYear,setMaxYear]=useState("");
  const [fuel,setFuel]=useState("all");
  const [transmission,setTransmission]=useState("all");
+ const [wilayas,setWilayas]=useState<Wilaya[]>([]);
+ const [communes,setCommunes]=useState<Commune[]>([]);
+ const [wilayaId,setWilayaId]=useState("all");
+ const [communeId,setCommuneId]=useState("all");
  const [searching,setSearching]=useState(false);
  const [menu,setMenu]=useState(false);
  const [saved,setSaved]=useState<string[]>([]);
  const [cars,setCars]=useState<Car[]>([]);
  const [loading,setLoading]=useState(true);
  const fr=lang==="fr";
- const runSearch=async()=>{setSearching(true);try{const params=new URLSearchParams();if(query.trim())params.set("q",query.trim());if(category!=="all")params.set("category",category);if(minPrice)params.set("min_price",minPrice);if(maxPrice)params.set("max_price",maxPrice);if(minYear)params.set("min_year",minYear);if(maxYear)params.set("max_year",maxYear);if(fuel!=="all")params.set("fuel",fuel);if(transmission!=="all")params.set("transmission",transmission);const response=await fetch(`/api/vehicles?${params.toString()}`,{cache:"no-store"});if(!response.ok)throw new Error("search failed");const data=await response.json();setCars(Array.isArray(data)?data:[]);document.getElementById("cars")?.scrollIntoView({behavior:"smooth"});}catch(error){console.error(error);}finally{setSearching(false);}};
+ const runSearch=async()=>{setSearching(true);try{const params=new URLSearchParams();if(query.trim())params.set("q",query.trim());if(category!=="all")params.set("category",category);if(minPrice)params.set("min_price",minPrice);if(maxPrice)params.set("max_price",maxPrice);if(minYear)params.set("min_year",minYear);if(maxYear)params.set("max_year",maxYear);if(fuel!=="all")params.set("fuel",fuel);if(transmission!=="all")params.set("transmission",transmission);if(wilayaId!=="all")params.set("wilaya_id",wilayaId);if(communeId!=="all")params.set("commune_id",communeId);const response=await fetch(`/api/vehicles?${params.toString()}`,{cache:"no-store"});if(!response.ok)throw new Error("search failed");const data=await response.json();setCars(Array.isArray(data)?data:[]);document.getElementById("cars")?.scrollIntoView({behavior:"smooth"});}catch(error){console.error(error);}finally{setSearching(false);}};
  useEffect(()=>{
   let active=true;
+  fetch("/api/locations").then(async response=>{if(!response.ok)throw new Error("locations request failed");return response.json();}).then(data=>{if(active){setWilayas(Array.isArray(data.wilayas)?data.wilayas:[]);setCommunes(Array.isArray(data.communes)?data.communes:[]);}}).catch(error=>console.error(error));
   fetch("/api/vehicles")
    .then(async response=>{if(!response.ok) throw new Error("vehicles request failed"); return response.json();})
    .then(data=>{if(active) setCars(Array.isArray(data)?data:[]);})
@@ -50,15 +57,17 @@ export default function Home(){
   <section className="search-wrap container"><div className="search-heading"><div><span className="kicker">{t("بحث ذكي","RECHERCHE INTELLIGENTE")}</span><h2>{t("ما السيارة التي تبحث عنها؟","Quelle voiture recherchez-vous ?")}</h2></div><span className="search-icon"><SlidersHorizontal/></span></div>
    <div className="search-panel advanced-search">
     <label className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("الماركة أو الموديل...","Marque ou modèle...")}/></label>
-    <label className="select-field"><span>{t("الفئة","Catégorie")}</span><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{t("جميع الفئات","Toutes catégories")}</option><option value="SUV">SUV</option><option value="Berline">{t("سيدان","Berline")}</option><option value="Citadine">{t("مدنية","Citadine")}</option></select><ChevronDown size={16}/></label>
+    <label className="select-field"><span>{t("الفئة","Catégorie")}</span><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{t("جميع الفئات","Toutes catégories")}</option><option value="SUV">SUV</option><option value="Berline">{t("سيدان","Berline")}</option><option value="Citadine">{t("مدنية","Citadine")}</option><option value="Utilitaire">{t("مركبة نفعية","Utilitaire")}</option><option value="Pickup">Pickup</option><option value="other">{t("أخرى","Autre")}</option></select><ChevronDown size={16}/></label>
     <label className="select-field"><span>{t("الوقود","Carburant")}</span><select value={fuel} onChange={e=>setFuel(e.target.value)}><option value="all">{t("كل الأنواع","Tous")}</option><option value="essence">{t("بنزين","Essence")}</option><option value="diesel">{t("ديزل","Diesel")}</option><option value="gpl">GPL</option><option value="hybrid">{t("هجين","Hybride")}</option><option value="electric">{t("كهربائي","Électrique")}</option></select><ChevronDown size={16}/></label>
     <label className="select-field"><span>{t("ناقل الحركة","Transmission")}</span><select value={transmission} onChange={e=>setTransmission(e.target.value)}><option value="all">{t("الكل","Tous")}</option><option value="manual">{t("يدوي","Manuelle")}</option><option value="automatic">{t("أوتوماتيك","Automatique")}</option></select><ChevronDown size={16}/></label>
+    <label className="select-field"><span>{t("الولاية","Wilaya")}</span><select value={wilayaId} onChange={e=>{setWilayaId(e.target.value);setCommuneId("all");}}><option value="all">{t("كل الولايات","Toutes les wilayas")}</option>{wilayas.map(w=><option key={w.id} value={w.id}>{fr?(w.name_fr||w.name_ar):w.name_ar}</option>)}</select><ChevronDown size={16}/></label>
+    <label className="select-field"><span>{t("البلدية","Commune")}</span><select value={communeId} onChange={e=>setCommuneId(e.target.value)} disabled={wilayaId==="all"}><option value="all">{t("كل البلديات","Toutes les communes")}</option>{communes.filter(c=>wilayaId!=="all"&&String(c.wilaya_id)===wilayaId).map(c=><option key={c.id} value={c.id}>{fr?(c.name_fr||c.name_ar):c.name_ar}</option>)}</select><ChevronDown size={16}/></label>
     <input className="filter-input" type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder={t("أقل سعر (دج)","Prix min (DA)")}/>
     <input className="filter-input" type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder={t("أقصى سعر (دج)","Prix max (DA)")}/>
     <input className="filter-input" type="number" min="1950" max="2035" value={minYear} onChange={e=>setMinYear(e.target.value)} placeholder={t("من سنة","Année min")}/>
     <input className="filter-input" type="number" min="1950" max="2035" value={maxYear} onChange={e=>setMaxYear(e.target.value)} placeholder={t("إلى سنة","Année max")}/>
     <button className="search-btn" onClick={runSearch} disabled={searching}><Search size={18}/>{searching?t("جار البحث...","Recherche..."):t("ابحث الآن","Rechercher")}</button>
-    <button className="reset-search" onClick={()=>{setQuery("");setCategory("all");setMinPrice("");setMaxPrice("");setMinYear("");setMaxYear("");setFuel("all");setTransmission("all");fetch("/api/vehicles").then(r=>r.json()).then(d=>setCars(Array.isArray(d)?d:[]));}}>{t("إعادة ضبط","Réinitialiser")}</button>
+    <button className="reset-search" onClick={()=>{setQuery("");setCategory("all");setMinPrice("");setMaxPrice("");setMinYear("");setMaxYear("");setFuel("all");setTransmission("all");setWilayaId("all");setCommuneId("all");fetch("/api/vehicles").then(r=>r.json()).then(d=>setCars(Array.isArray(d)?d:[]));}}>{t("إعادة ضبط","Réinitialiser")}</button>
    </div>
   </section>
   <section className="inventory container" id="cars"><div className="section-head"><div><span className="kicker">{t("اختياراتنا","NOTRE SÉLECTION")}</span><h2>{t("سيارات تستحق اهتمامك","Des véhicules qui méritent votre attention")}</h2><p>{t("تصفح أحدث السيارات المتوفرة لدى شركائنا.","Parcourez les dernières offres de nos partenaires.")}</p></div><a href="#cars" className="text-link">{t("عرض جميع السيارات","Voir tout")} <ArrowLeft size={16}/></a></div>
