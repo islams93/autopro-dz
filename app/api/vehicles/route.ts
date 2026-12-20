@@ -73,8 +73,8 @@ export async function GET(request: Request) {
   if (transmission && ["manual", "automatic"].includes(transmission)) endpoint.searchParams.set("transmission", `eq.${transmission}`);
   const wilayaId = filters.get("wilaya_id");
   const communeId = filters.get("commune_id");
-  if (wilayaId && /^[1-9]\\d*$/.test(wilayaId)) endpoint.searchParams.set("wilaya_id", `eq.${wilayaId}`);
-  if (communeId && /^[1-9]\\d*$/.test(communeId)) endpoint.searchParams.set("commune_id", `eq.${communeId}`);
+  if (wilayaId && /^[1-9]\d*$/.test(wilayaId)) endpoint.searchParams.set("wilaya_id", `eq.${wilayaId}`);
+  if (communeId && /^[1-9]\d*$/.test(communeId)) endpoint.searchParams.set("commune_id", `eq.${communeId}`);
 
   try {
     const response = await fetch(endpoint, {
