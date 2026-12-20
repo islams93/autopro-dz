@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logout } from "@/app/login/actions";
@@ -37,7 +38,7 @@ export default async function AdminPage() {
     <main dir="rtl" style={{ minHeight: "100vh", background: "#f4f6f8", padding: 24, fontFamily: "Arial,sans-serif", color: "#17243a" }}>
       <div style={{ maxWidth: 1050, margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 30 }}>
-          <div><a href="/" style={{ color: "#17243a", textDecoration: "none", fontWeight: 800, fontSize: 22 }}>AutoPro <span style={{ color: "#8ca91c" }}>DZ</span></a><p style={{ color: "#667085", margin: "8px 0 0" }}>لوحة إدارة المنصة — صلاحية {role.role}</p></div>
+          <div><Link href="/" style={{ color: "#17243a", textDecoration: "none", fontWeight: 800, fontSize: 22 }}>AutoPro <span style={{ color: "#8ca91c" }}>DZ</span></Link><p style={{ color: "#667085", margin: "8px 0 0" }}>لوحة إدارة المنصة — صلاحية {role.role}</p></div>
           <form action={logout}><button style={{ padding: "10px 16px", border: "1px solid #d0d5dd", borderRadius: 8, background: "white", cursor: "pointer" }}>تسجيل الخروج</button></form>
         </header>
         <h1 style={{ fontSize: 28, marginBottom: 8 }}>مرحباً بك في لوحة المدير</h1>
