@@ -2,6 +2,26 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+type VehicleImageRow = { image_url: string | null; sort_order: number };
+type VehicleRelation = { name_ar: string | null } | null;
+type DealerRelation = { name: string | null; phone: string | null } | null;
+type VehicleRow = {
+  id: string;
+  brand: string | null;
+  model: string | null;
+  year: number | null;
+  mileage_km: number | null;
+  fuel: string | null;
+  transmission: string | null;
+  condition: string | null;
+  price_dzd: number | string | null;
+  category: string | null;
+  wilayas: VehicleRelation;
+  communes: VehicleRelation;
+  vehicle_images: VehicleImageRow[] | null;
+  dealers: DealerRelation;
+};
+
 const fuelLabels: Record<string, string> = {
   essence: "بنزين",
   diesel: "ديزل",
@@ -51,10 +71,10 @@ export async function GET() {
       );
     }
 
-    const rows = await response.json();
-    const vehicles = rows.map((v: any) => {
+    const rows = (await response.json()) as VehicleRow[];
+    const vehicles = rows.map((v) => {
       const images = [...(v.vehicle_images ?? [])].sort(
-        (a: any, b: any) => a.sort_order - b.sort_order
+        (a, b) => a.sort_order - b.sort_order
       );
       const location = [v.communes?.name_ar, v.wilayas?.name_ar]
         .filter(Boolean)
