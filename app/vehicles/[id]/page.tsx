@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, CarFront, Fuel, Gauge, MapPin, MessageCircle, Phone, Settings2 } from "lucide-react";
 
@@ -27,12 +27,12 @@ const labels: Record<string, string> = {
   SUV: "SUV", Berline: "سيدان", Citadine: "مدنية", Utilitaire: "نفعية", Pickup: "بيك أب", other: "أخرى",
 };
 
-export default function VehicleDetails({ params }: { params: { id: string } }) {
+export default function VehicleDetails({ params }: { params: Promise<{ id: string }> }) {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const id = params.id;
+  const { id } = use(params);
 
   useEffect(() => {
     let active = true;
