@@ -1,0 +1,91 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { logout } from "@/app/login/actions";
+import { addVehicle, deleteVehicle, updateDealerProfile, updateLeadStatus, updateVehicleStatus } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
+
+const errors: Record<string,string> = {
+  dealer: "لم يتم العثور على بيانات المعرض.",
+  inactive: "حساب المعرض غير نشط. تواصل مع الإدارة.",
+  vehicle: "تعذر إضافة السيارة. تحقق من البيانات.",
+  profile: "تعذر حفظ بيانات المعرض.",
+  status: "تعذر تحديث حالة الإعلان.",
+  delete: "تعذر حذف الإعلان.",
+  lead: "تعذر تحديث حالة الطلب.",
+};
+
+const input = { width: "100%", boxSizing: "border-box" as const, padding: 11, border: "1px solid #d0d5dd", borderRadius: 8, fontSize: 15 };
+const button = { padding: "11px 16px", border: 0, borderRadius: 8, background: "#263d63", color: "white", cursor: "pointer", fontWeight: 700 };
+
+export default async function DealerDashboard({ searchParams }: Props) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/login");
+
+  const { data: dealer } = await supabase.from("dealers").select("*").eq("owner_id", auth.user.id).maybeSingle();
+  if (!dealer) redirect("/login?error=dealer");
+  if (!dealer.is_active) redirect("/login?error=inactive");
+
+  const [{ data: vehicles }, { data: leads }] = await Promise.all([
+    supabase.from("vehicles").select("*").eq("dealer_id", dealer.id).order("created_at", { ascending: false }),
+    supabase.from("leads").select("id,vehicle_id,customer_name,customer_phone,message,status,created_at,vehicles(brand,model,year)").eq("dealer_id", dealer.id).order("created_at", { ascending: false }),
+  ]);
+
+  return (
+    <main dir="rtl" style={{ minHeight: "100vh", background: "#f4f6f8", padding: 18, fontFamily: "Arial,sans-serif", color: "#17243a" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
+          <div><Link href="/" style={{ color: "#17243a", textDecoration: "none", fontWeight: 800, fontSize: 22 }}>AutoPro <span style={{ color: "#8ca91c" }}>DZ</span></Link><p style={{ color: "#667085", margin: "7px 0" }}>لوحة المعرض: {dealer.name}</p></div>
+          <form action={logout}><button style={{ ...button, background: "white", color: "#344054", border: "1px solid #d0d5dd" }}>تسجيل الخروج</button></form>
+        </header>
+        <h1 style={{ fontSize: 27 }}>إدارة المعرض</h1>
+        <p style={{ color: "#667085" }}>أضف سياراتك وتابع الإعلانات وطلبات الزبائن من مكان واحد.</p>
+        {params.ok && <p role="status" style={{ background: "#e8f7ed", color: "#176b36", padding: 12, borderRadius: 8 }}>تم حفظ التغييرات بنجاح.</p>}
+        {params.error && <p role="alert" style={{ background: "#fff0f0", color: "#a12626", padding: 12, borderRadius: 8 }}>{errors[params.error] ?? "حدث خطأ. راجع البيانات وحاول مجدداً."}</p>}
+        <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, margin: "18px 0" }}>
+          {[[ "كل السيارات", vehicles?.length ?? 0 ], [ "منشورة", vehicles?.filter(v => v.status === "published").length ?? 0 ], [ "طلبات الزبائن", leads?.length ?? 0 ]].map(([label,value]) => <article key={label} style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18 }}><p style={{ color: "#667085", margin: 0 }}>{label}</p><strong style={{ display: "block", fontSize: 29, marginTop: 8 }}>{value}</strong></article>)}
+        </section>
+        <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>بيانات المعرض</h2>
+          <form action={updateDealerProfile} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
+            <label>اسم المعرض<input name="name" required defaultValue={dealer.name} style={input}/></label>
+            <label>رقم الهاتف<input name="phone" required defaultValue={dealer.phone} placeholder="0550123456 أو +213..." style={input}/></label>
+            <label style={{ gridColumn: "1 / -1" }}>العنوان<input name="address" defaultValue={dealer.address ?? ""} style={input}/></label>
+            <label style={{ gridColumn: "1 / -1" }}>نبذة عن المعرض<textarea name="description" defaultValue={dealer.description ?? ""} rows={3} style={input}/></label>
+            <div><button style={button}>حفظ بيانات المعرض</button></div>
+          </form>
+        </section>
+        <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>إضافة سيارة</h2>
+          <form action={addVehicle} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12 }}>
+            <label>الماركة<input name="brand" required maxLength={60} placeholder="Renault" style={input}/></label>
+            <label>الطراز<input name="model" required maxLength={80} placeholder="Clio" style={input}/></label>
+            <label>السنة<input name="year" type="number" required min="1950" max="2100" style={input}/></label>
+            <label>السعر بالدينار<input name="price_dzd" type="number" required min="0" style={input}/></label>
+            <label>المسافة (كم)<input name="mileage_km" type="number" min="0" defaultValue="0" style={input}/></label>
+            <label>الصنف<select name="category" style={input}><option value="Berline">Berline</option><option value="SUV">SUV</option><option value="Citadine">Citadine</option><option value="Utilitaire">Utilitaire</option><option value="Pickup">Pickup</option><option value="other">أخرى</option></select></label>
+            <label>الوقود<select name="fuel" style={input}><option value="essence">بنزين</option><option value="diesel">ديزل</option><option value="gpl">غاز GPL</option><option value="hybrid">هجين</option><option value="electric">كهرباء</option></select></label>
+            <label>ناقل الحركة<select name="transmission" style={input}><option value="manual">يدوي</option><option value="automatic">أوتوماتيكي</option></select></label>
+            <label>الحالة<select name="condition" style={input}><option value="used">مستعملة</option><option value="new">جديدة</option></select></label>
+            <label style={{ gridColumn: "1 / -1" }}>الوصف<textarea name="description" rows={3} style={input}/></label>
+            <div><button style={button}>إضافة السيارة كمسودة</button></div>
+          </form>
+          <p style={{ color: "#667085", fontSize: 13 }}>ملاحظة: رفع الصور سنضيفه في خطوة مستقلة بعد إعداد مساحة التخزين الآمنة.</p>
+        </section>
+        <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>سيارات المعرض ({vehicles?.length ?? 0})</h2>
+          {!vehicles?.length ? <p style={{ color: "#667085" }}>لم تضف أي سيارة بعد.</p> : <div style={{ display: "grid", gap: 12 }}>{vehicles.map(v => <article key={v.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}><div><strong>{v.brand} {v.model} — {v.year}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{Number(v.price_dzd).toLocaleString("fr-DZ")} دج · {Number(v.mileage_km).toLocaleString("fr-DZ")} كم · {v.status}</p></div><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><form action={updateVehicleStatus}><input type="hidden" name="vehicle_id" value={v.id}/><input type="hidden" name="status" value={v.status === "published" ? "draft" : "published"}/><button style={button}>{v.status === "published" ? "إخفاء الإعلان" : "نشر الإعلان"}</button></form><form action={deleteVehicle}><input type="hidden" name="vehicle_id" value={v.id}/><button style={{ ...button, background: "#fff0f0", color: "#a12626" }}>حذف</button></form></div></article>)}</div>}
+        </section>
+        <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>طلبات الزبائن ({leads?.length ?? 0})</h2>
+          {!leads?.length ? <p style={{ color: "#667085" }}>لا توجد طلبات حتى الآن.</p> : <div style={{ display: "grid", gap: 12 }}>{leads.map((lead: any) => <article key={lead.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14 }}><strong>{lead.customer_name}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{lead.customer_phone} · {lead.vehicles?.brand ?? ""} {lead.vehicles?.model ?? ""} · {lead.status}</p>{lead.message && <p>{lead.message}</p>}<form action={updateLeadStatus} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}><input type="hidden" name="lead_id" value={lead.id}/><select name="status" defaultValue={lead.status} style={{ ...input, width: "auto" }}><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="closed">مغلق</option></select><button style={button}>تحديث الطلب</button></form></article>)}</div>}
+        </section>
+      </div>
+    </main>
+  );
+}
