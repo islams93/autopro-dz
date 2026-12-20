@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { logout } from "@/app/login/actions";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +11,8 @@ export default async function AdminPage() {
   const user = userData.user;
   if (!user) redirect("/login");
 
-  const { data: role } = await supabase
+  const adminSupabase = createAdminClient();
+  const { data: role } = await adminSupabase
     .from("admin_roles")
     .select("role")
     .eq("user_id", user.id)
@@ -20,14 +22,14 @@ export default async function AdminPage() {
     redirect("/login?error=inactive");
   }
 
-  const { count: dealerCount } = await supabase
+  const { count: dealerCount } = await adminSupabase
     .from("dealers")
     .select("*", { count: "exact", head: true });
-  const { count: activeCount } = await supabase
+  const { count: activeCount } = await adminSupabase
     .from("dealers")
     .select("*", { count: "exact", head: true })
     .eq("is_active", true);
-  const { count: vehicleCount } = await supabase
+  const { count: vehicleCount } = await adminSupabase
     .from("vehicles")
     .select("*", { count: "exact", head: true });
 
