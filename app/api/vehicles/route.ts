@@ -30,7 +30,7 @@ const fuelLabels: Record<string, string> = {
   electric: "كهربائية",
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -52,6 +52,24 @@ export async function GET() {
   endpoint.searchParams.set("select", select);
   endpoint.searchParams.set("status", "eq.published");
   endpoint.searchParams.set("order", "created_at.desc");
+  endpoint.searchParams.set("limit", "100");
+  const filters = new URL(request.url).searchParams;
+  const q = filters.get("q")?.trim();
+  const category = filters.get("category");
+  const minPrice = filters.get("min_price");
+  const maxPrice = filters.get("max_price");
+  const minYear = filters.get("min_year");
+  const maxYear = filters.get("max_year");
+  const fuel = filters.get("fuel");
+  const transmission = filters.get("transmission");
+  if (q) { const safe = q.replace(/[,*()]/g, " ").trim(); if (safe) endpoint.searchParams.set("or", `(brand.ilike.*${safe}*,model.ilike.*${safe}*)`); }
+  if (category) endpoint.searchParams.set("category", `eq.${category}`);
+  if (minPrice && Number.isFinite(Number(minPrice)) && Number(minPrice) >= 0) endpoint.searchParams.append("price_dzd", `gte.${Number(minPrice)}`);
+  if (maxPrice && Number.isFinite(Number(maxPrice)) && Number(maxPrice) >= 0) endpoint.searchParams.append("price_dzd", `lte.${Number(maxPrice)}`);
+  if (minYear && Number.isInteger(Number(minYear))) endpoint.searchParams.append("year", `gte.${Number(minYear)}`);
+  if (maxYear && Number.isInteger(Number(maxYear))) endpoint.searchParams.append("year", `lte.${Number(maxYear)}`);
+  if (fuel) endpoint.searchParams.set("fuel", `eq.${fuel}`);
+  if (transmission) endpoint.searchParams.set("transmission", `eq.${transmission}`);
 
   try {
     const response = await fetch(endpoint, {
