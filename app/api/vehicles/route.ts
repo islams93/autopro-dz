@@ -85,7 +85,9 @@ export async function GET() {
         name: [v.brand, v.model].filter(Boolean).join(" "),
         year: v.year,
         price: Number(v.price_dzd),
-        km: `${new Intl.NumberFormat("fr-DZ").format(v.mileage_km)} كم`,
+        km: v.mileage_km == null
+          ? "غير محدد"
+          : `${new Intl.NumberFormat("fr-DZ").format(v.mileage_km)} كم`,
         fuel: fuelLabels[v.fuel] ?? v.fuel,
         gearbox: v.transmission === "automatic" ? "أوتوماتيك" : "يدوي",
         location: location || "الجزائر",
