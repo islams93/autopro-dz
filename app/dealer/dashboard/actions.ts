@@ -1,0 +1,75 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+async function getActiveDealer() {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/login");
+  const { data: dealer, error } = await supabase.from("dealers").select("id,is_active").eq("owner_id", auth.user.id).maybeSingle();
+  if (error || !dealer) redirect("/login?error=dealer");
+  if (!dealer.is_active) redirect("/login?error=inactive");
+  return { supabase, dealer };
+}
+
+export async function updateDealerProfile(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const name = String(formData.get("name") ?? "").trim();
+  let phone = String(formData.get("phone") ?? "").trim().replace(/[\s()-]/g, "");
+  const address = String(formData.get("address") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (/^0[5-7][0-9]{8}$/.test(phone)) phone = "+213" + phone.slice(1);
+  if (!name || !/^\+213[0-9]{9}$/.test(phone)) redirect("/dealer/dashboard?error=profile");
+  const { error } = await supabase.from("dealers").update({ name, phone, address: address || null, description: description || null, updated_at: new Date().toISOString() }).eq("id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=profile");
+  redirect("/dealer/dashboard?ok=1");
+}
+
+export async function addVehicle(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const brand = String(formData.get("brand") ?? "").trim();
+  const model = String(formData.get("model") ?? "").trim();
+  const year = Number(formData.get("year"));
+  const price = Number(formData.get("price_dzd"));
+  const mileage = Number(formData.get("mileage_km") ?? 0);
+  const fuel = String(formData.get("fuel") ?? "");
+  const transmission = String(formData.get("transmission") ?? "");
+  const condition = String(formData.get("condition") ?? "");
+  const category = String(formData.get("category") ?? "other");
+  const description = String(formData.get("description") ?? "").trim();
+  if (!brand || !model || !Number.isInteger(year) || year < 1950 || year > 2100 || !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(mileage) || mileage < 0) redirect("/dealer/dashboard?error=vehicle");
+  if (!["essence","diesel","gpl","hybrid","electric"].includes(fuel) || !["manual","automatic"].includes(transmission) || !["new","used"].includes(condition) || !["SUV","Berline","Citadine","Utilitaire","Pickup","other"].includes(category)) redirect("/dealer/dashboard?error=vehicle");
+  const { error } = await supabase.from("vehicles").insert({ dealer_id: dealer.id, brand, model, year, price_dzd: price, mileage_km: mileage, fuel, transmission, condition, category, description: description || null, status: "draft" });
+  if (error) redirect("/dealer/dashboard?error=vehicle");
+  redirect("/dealer/dashboard?ok=1");
+}
+
+export async function updateVehicleStatus(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const id = String(formData.get("vehicle_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!id || !["draft","published"].includes(status)) redirect("/dealer/dashboard?error=status");
+  const { error } = await supabase.from("vehicles").update({ status, updated_at: new Date().toISOString() }).eq("id", id).eq("dealer_id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=status");
+  redirect("/dealer/dashboard?ok=1");
+}
+
+export async function deleteVehicle(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const id = String(formData.get("vehicle_id") ?? "");
+  if (!id) redirect("/dealer/dashboard?error=delete");
+  const { error } = await supabase.from("vehicles").delete().eq("id", id).eq("dealer_id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=delete");
+  redirect("/dealer/dashboard?ok=1");
+}
+
+export async function updateLeadStatus(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const id = String(formData.get("lead_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!id || !["new","contacted","closed"].includes(status)) redirect("/dealer/dashboard?error=lead");
+  const { error } = await supabase.from("leads").update({ status }).eq("id", id).eq("dealer_id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=lead");
+  redirect("/dealer/dashboard?ok=1");
+}
