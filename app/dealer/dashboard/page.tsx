@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import VehicleImages from "./VehicleImages";
+import VehicleEditForm from "./VehicleEditForm";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
-import { addVehicle, deleteVehicle, updateDealerProfile, updateLeadStatus, updateVehicleStatus } from "./actions";
+import { addVehicle, deleteVehicle, updateDealerProfile, updateLeadStatus, updateVehicle, updateVehicleStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ const errors: Record<string,string> = {
   dealer: "لم يتم العثور على بيانات المعرض.",
   inactive: "حساب المعرض غير نشط. تواصل مع الإدارة.",
   vehicle: "تعذر إضافة السيارة. تحقق من البيانات.",
+  update: "تعذر حفظ تعديل السيارة. تحقق من البيانات والولاية والبلدية.",
   profile: "تعذر حفظ بيانات المعرض.",
   status: "تعذر تحديث حالة الإعلان.",
   delete: "تعذر حذف الإعلان.",
@@ -84,7 +86,7 @@ export default async function DealerDashboard({ searchParams }: Props) {
         </section>
         <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>سيارات المعرض ({vehicles?.length ?? 0})</h2>
-          {!vehicles?.length ? <p style={{ color: "#667085" }}>لم تضف أي سيارة بعد.</p> : <div style={{ display: "grid", gap: 12 }}>{vehicles.map(v => <article key={v.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}><div><strong>{v.brand} {v.model} — {v.year}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{Number(v.price_dzd).toLocaleString("fr-DZ")} دج · {Number(v.mileage_km).toLocaleString("fr-DZ")} كم · {v.status}</p></div><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><form action={updateVehicleStatus}><input type="hidden" name="vehicle_id" value={v.id}/><input type="hidden" name="status" value={v.status === "published" ? "draft" : "published"}/><button style={button}>{v.status === "published" ? "إخفاء الإعلان" : "نشر الإعلان"}</button></form><form action={deleteVehicle}><input type="hidden" name="vehicle_id" value={v.id}/><button style={{ ...button, background: "#fff0f0", color: "#a12626" }}>حذف</button></form></div><VehicleImages dealerId={dealer.id} vehicleId={v.id} initialImages={(vehicleImages ?? []).filter((image) => image.vehicle_id === v.id).map((image) => ({ id: image.id, image_url: image.image_url, sort_order: image.sort_order }))}/></article>)}</div>}
+          {!vehicles?.length ? <p style={{ color: "#667085" }}>لم تضف أي سيارة بعد.</p> : <div style={{ display: "grid", gap: 12 }}>{vehicles.map(v => <article key={v.id} style={{ border: "1px solid #e5e9ef", borderRadius: 10, padding: 14, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}><div><strong>{v.brand} {v.model} — {v.year}</strong><p style={{ margin: "6px 0", color: "#667085" }}>{Number(v.price_dzd).toLocaleString("fr-DZ")} دج · {Number(v.mileage_km).toLocaleString("fr-DZ")} كم · {v.status}</p></div><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><form action={updateVehicleStatus}><input type="hidden" name="vehicle_id" value={v.id}/><input type="hidden" name="status" value={v.status === "published" ? "draft" : "published"}/><button style={button}>{v.status === "published" ? "إخفاء الإعلان" : "نشر الإعلان"}</button></form><form action={deleteVehicle}><input type="hidden" name="vehicle_id" value={v.id}/><button style={{ ...button, background: "#fff0f0", color: "#a12626" }}>حذف</button></form></div><VehicleEditForm vehicle={{ id: v.id, brand: v.brand, model: v.model, year: v.year, price_dzd: v.price_dzd, mileage_km: v.mileage_km, category: v.category, fuel: v.fuel, transmission: v.transmission, condition: v.condition, description: v.description, wilaya_id: v.wilaya_id, commune_id: v.commune_id }} action={updateVehicle}/><VehicleImages dealerId={dealer.id} vehicleId={v.id} initialImages={(vehicleImages ?? []).filter((image) => image.vehicle_id === v.id).map((image) => ({ id: image.id, image_url: image.image_url, sort_order: image.sort_order }))}/></article>)}</div>}
         </section>
         <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>طلبات الزبائن ({leads?.length ?? 0})</h2>
