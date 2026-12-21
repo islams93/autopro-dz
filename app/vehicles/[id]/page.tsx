@@ -2,6 +2,7 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import CustomerLeadForm from "./CustomerLeadForm";
 import { ArrowRight, ArrowUpRight, CalendarDays, CarFront, Fuel, Gauge, MapPin, MessageCircle, Phone, Settings2 } from "lucide-react";
 
 type Vehicle = {
@@ -104,6 +105,7 @@ export default function VehicleDetails({ params }: { params: Promise<{ id: strin
             <p className="seller-note">تواصل مباشرة مع المعرض للاستفسار عن توفر السيارة وتفاصيلها.</p>
           </aside>
         </div>
+        <CustomerLeadForm vehicleId={vehicle.id} />
       </div>
     </main>
   );
