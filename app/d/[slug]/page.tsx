@@ -42,7 +42,7 @@ export default async function DealerPublicSite({ params }: Props) {
     : phoneDigits;
   const siteName = dealer.site_name?.trim() || dealer.name || "معرض سيارات";
   const appUrl =
-    dealer.app_url && /^https?:\\/\\//i.test(dealer.app_url)
+    dealer.app_url && /^https?:\/\//i.test(dealer.app_url)
       ? dealer.app_url
       : null;
 
