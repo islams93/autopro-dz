@@ -37,69 +37,70 @@ export async function updateDealerSiteSettings(formData: FormData) {
   const tiktokUrlRaw = String(formData.get("tiktok_url") ?? "").trim();
   const themeRaw = String(formData.get("site_theme") ?? "");
 
-  let appUrl: string | null = null;
-  if (appUrlRaw) {
-    try {
-      const parsed = new URL(appUrlRaw);
-      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
-      appUrl = parsed.toString();
-    } catch {
-      redirect("/dealer/dashboard?error=site");
-    }
-  }
-
-  let mapsUrl: string | null = null;
-  if (mapsUrlRaw) {
-    try {
-      const parsed = new URL(mapsUrlRaw);
-      const host = parsed.hostname.toLowerCase();
-      const allowed = host === "maps.app.goo.gl" || host === "goo.gl" ||
-        host === "google.com" || host.endsWith(".google.com");
-      if (!["http:", "https:"].includes(parsed.protocol) || !allowed) throw new Error("Invalid Google Maps URL");
-      mapsUrl = parsed.toString();
-    } catch {
-      redirect("/dealer/dashboard?error=site");
-    }
-  }
-
-
-  const validateSocialUrl = (raw: string, hosts: string[]): string | null => {
+  const parseHttpUrl = (raw: string): URL | null => {
     if (!raw) return null;
     try {
       const parsed = new URL(raw);
-      const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
-      if (parsed.protocol !== "https:" || !hosts.some((allowed) => host === allowed || host.endsWith("." + allowed))) throw new Error("Invalid social URL");
-      return parsed.toString();
+      return ["http:", "https:"].includes(parsed.protocol) ? parsed : null;
     } catch {
-      redirect("/dealer/dashboard?error=site");
+      return null;
     }
   };
-  const instagramUrl = validateSocialUrl(instagramUrlRaw, ["instagram.com"]);
-  const facebookUrl = validateSocialUrl(facebookUrlRaw, ["facebook.com", "fb.com"]);
-  const tiktokUrl = validateSocialUrl(tiktokUrlRaw, ["tiktok.com"]);
+
+  const appParsed = parseHttpUrl(appUrlRaw);
+  if (appUrlRaw && !appParsed) redirect("/dealer/dashboard?error=site_app");
+  const appUrl = appParsed?.toString() ?? null;
+
+  let mapsUrl: string | null = null;
+  if (mapsUrlRaw) {
+    const parsed = parseHttpUrl(mapsUrlRaw);
+    const host = parsed?.hostname.toLowerCase() ?? "";
+    const allowed = host === "maps.app.goo.gl" || host === "goo.gl" ||
+      host === "google.com" || host.endsWith(".google.com");
+    if (!parsed || !allowed) redirect("/dealer/dashboard?error=site_maps");
+    mapsUrl = parsed.toString();
+  }
+
+  const validateSocialUrl = (raw: string, hosts: string[], errorCode: string): string | null => {
+    if (!raw) return null;
+    const parsed = parseHttpUrl(raw);
+    const host = parsed?.hostname.toLowerCase().replace(/^www\./, "") ?? "";
+    if (!parsed || parsed.protocol !== "https:" ||
+        !hosts.some((allowed) => host === allowed || host.endsWith("." + allowed))) {
+      redirect("/dealer/dashboard?error=" + errorCode);
+    }
+    return parsed.toString();
+  };
+  const instagramUrl = validateSocialUrl(instagramUrlRaw, ["instagram.com"], "site_instagram");
+  const facebookUrl = validateSocialUrl(facebookUrlRaw, ["facebook.com", "fb.com"], "site_facebook");
+  const tiktokUrl = validateSocialUrl(tiktokUrlRaw, ["tiktok.com"], "site_tiktok");
 
   const defaultTheme = { primary: "#17324d", accent: "#d7a84b", background: "#f4f6f8", text: "#17243a" };
   let siteTheme = defaultTheme;
   try {
     const parsed = JSON.parse(themeRaw || "{}");
     const isHex = (value: unknown) => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
-    if (!isHex(parsed.primary) || !isHex(parsed.accent) || !isHex(parsed.background) || !isHex(parsed.text)) throw new Error("Invalid theme");
+    if (!isHex(parsed.primary) || !isHex(parsed.accent) || !isHex(parsed.background) || !isHex(parsed.text)) {
+      throw new Error("Invalid theme");
+    }
     siteTheme = { primary: parsed.primary, accent: parsed.accent, background: parsed.background, text: parsed.text };
   } catch {
-    redirect("/dealer/dashboard?error=site");
+    redirect("/dealer/dashboard?error=site_theme");
   }
 
-  if (siteName.length > 100) redirect("/dealer/dashboard?error=site");
+  if (siteName.length > 100) redirect("/dealer/dashboard?error=site_name");
   if (logoUrl) {
+    const parsed = parseHttpUrl(logoUrl);
+    let supabaseHost = "";
     try {
-      const parsed = new URL(logoUrl);
-      const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
-      const expectedPath = `/storage/v1/object/public/vehicle-images/${dealer.id}/site/`;
-      if (parsed.protocol !== "https:" || parsed.host !== supabaseUrl.host || !parsed.pathname.includes(expectedPath)) {
-        redirect("/dealer/dashboard?error=site");
-      }
+      supabaseHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").host;
     } catch {
-      redirect("/dealer/dashboard?error=site");
+      redirect("/dealer/dashboard?error=site_logo");
+    }
+    const expectedPath = `/storage/v1/object/public/vehicle-images/${dealer.id}/site/`;
+    if (!parsed || parsed.protocol !== "https:" || parsed.host !== supabaseHost ||
+        !parsed.pathname.includes(expectedPath)) {
+      redirect("/dealer/dashboard?error=site_logo");
     }
   }
 
@@ -114,7 +115,10 @@ export async function updateDealerSiteSettings(formData: FormData) {
     site_theme: siteTheme,
     updated_at: new Date().toISOString(),
   }).eq("id", dealer.id);
-  if (error) redirect("/dealer/dashboard?error=site");
+  if (error) {
+    console.error("updateDealerSiteSettings failed:", error.message, error.code);
+    redirect("/dealer/dashboard?error=site_save");
+  }
   redirect("/dealer/dashboard?ok=site");
 }
 
