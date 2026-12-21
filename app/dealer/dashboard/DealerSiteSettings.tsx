@@ -10,6 +10,9 @@ type Props = {
   appUrl: string;
   logoUrl: string;
   mapsUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
+  tiktokUrl: string;
   theme: Theme;
   siteUrl: string;
   action: (formData: FormData) => void | Promise<void>;
@@ -29,7 +32,7 @@ const defaults: Theme = {
 };
 
 export default function DealerSiteSettings({
-  dealerId, siteName, appUrl, logoUrl, mapsUrl, theme, siteUrl, action,
+  dealerId, siteName, appUrl, logoUrl, mapsUrl, instagramUrl, facebookUrl, tiktokUrl, theme, siteUrl, action,
 }: Props) {
   const [currentLogo, setCurrentLogo] = useState(logoUrl);
   const [uploading, setUploading] = useState(false);
@@ -81,6 +84,16 @@ export default function DealerSiteSettings({
         رابط تطبيق المعرض (اختياري)
         <input name="app_url" type="url" defaultValue={appUrl} placeholder="https://..." style={fieldStyle} />
       </label>
+
+      <div style={{ gridColumn: "1 / -1", border: "1px solid #e5e9ef", borderRadius: 12, padding: 16, background: "#fbfcfe" }}>
+        <h3 style={{ margin: "0 0 5px" }}>حسابات التواصل الاجتماعي</h3>
+        <p style={{ color: "#667085", fontSize: 13, margin: "0 0 12px" }}>أضف روابط صفحات المعرض لتظهر أيقوناتها بشكل أنيق في موقع الزبائن.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 12 }}>
+          <label><span style={{ color: "#d62976", fontWeight: 800 }}>◎ Instagram</span><input name="instagram_url" type="url" defaultValue={instagramUrl} placeholder="https://www.instagram.com/..." style={fieldStyle} /></label>
+          <label><span style={{ color: "#1877f2", fontWeight: 800 }}>f Facebook</span><input name="facebook_url" type="url" defaultValue={facebookUrl} placeholder="https://www.facebook.com/..." style={fieldStyle} /></label>
+          <label><span style={{ color: "#111", fontWeight: 800 }}>♪ TikTok</span><input name="tiktok_url" type="url" defaultValue={tiktokUrl} placeholder="https://www.tiktok.com/@..." style={fieldStyle} /></label>
+        </div>
+      </div>
       <label style={{ gridColumn: "1 / -1" }}>
         رابط موقع المحل على خرائط Google
         <input name="maps_url" type="url" defaultValue={mapsUrl} placeholder="ألصق رابط المشاركة من خرائط Google هنا" style={fieldStyle} />
