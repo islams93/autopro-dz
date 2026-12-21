@@ -164,8 +164,8 @@ export default async function DealerPublicSite({ params }: Props) {
             <div>
               <span style={{ color: theme.accent, fontWeight: 900 }}>زورونا</span>
               <h2 style={{ fontSize: 28, margin: "8px 0" }}>موقعنا على الخريطة</h2>
-              <p style={{ color: "#748094", lineHeight: 1.9 }}>{dealer.address || "يمكنك الوصول إلينا بسهولة عبر خرائط Google."}</p>
-              <a href={directionsUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: theme.primary, color: "white", borderRadius: 10, padding: "13px 18px", textDecoration: "none", fontWeight: 800 }}>افتح الاتجاهات في Google Maps ↗</a>
+              <p style={{ color: "#748094", lineHeight: 1.9 }}>{dealer.address || "يمكنك الوصول إلينا بسهولة عبر تطبيق الخرائط."}</p>
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: theme.primary, color: "white", borderRadius: 10, padding: "13px 18px", textDecoration: "none", fontWeight: 800 }}>افتح الموقع في الخرائط ↗</a>
             </div>
           </div>
         </section>
