@@ -20,7 +20,7 @@ const errors: Record<string,string> = {
   profile: "تعذر حفظ بيانات المعرض.",
   site: "تعذر حفظ إعدادات الموقع.",
   site_app: "رابط التطبيق غير صالح. استخدم رابطاً يبدأ بـ https:// أو http://.",
-  site_maps: "رابط خرائط Google غير صالح. انسخ رابط المشاركة من تطبيق خرائط Google.",
+  site_maps: "رابط الخرائط غير صالح. استخدم رابط مشاركة من Google Maps أو Apple Maps.",
   site_instagram: "رابط Instagram غير صالح. أدخل رابطاً كاملاً يبدأ بـ https://www.instagram.com/.",
   site_facebook: "رابط Facebook غير صالح. أدخل رابطاً كاملاً يبدأ بـ https://www.facebook.com/.",
   site_tiktok: "رابط TikTok غير صالح. أدخل رابطاً كاملاً يبدأ بـ https://www.tiktok.com/.",
