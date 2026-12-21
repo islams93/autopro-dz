@@ -55,6 +55,7 @@ export default async function DealerPublicSite({ params }: Props) {
   const theme = safeTheme(dealer.site_theme);
   const mapQuery = dealer.address?.trim() || siteName;
   const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
+  const directionsUrl = mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   const hasMap = Boolean(dealer.address?.trim() || mapsUrl);
 
   return (
@@ -80,7 +81,7 @@ export default async function DealerPublicSite({ params }: Props) {
       </header>
 
       <section style={{ background: `linear-gradient(115deg,${theme.primary},#102235)`, color: "white", padding: "58px 20px 66px", position: "relative" }}>
-        <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: "minmax(0,1.3fr) minmax(230px,.7fr)", gap: 28, alignItems: "center" }}>
+        <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 28, alignItems: "center" }}>
           <div>
             <span style={{ display: "inline-block", color: theme.accent, fontWeight: 800, letterSpacing: ".4px" }}>مرحباً بكم في {siteName}</span>
             <h2 style={{ fontSize: "clamp(30px,5vw,48px)", lineHeight: 1.25, margin: "14px 0", maxWidth: 700 }}>سيارتك القادمة تبدأ من هنا</h2>
@@ -150,7 +151,7 @@ export default async function DealerPublicSite({ params }: Props) {
 
       {hasMap && (
         <section style={{ background: "white", padding: "42px 20px" }}>
-          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(260px, .85fr)", gap: 24, alignItems: "center" }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 24, alignItems: "center" }}>
             <div style={{ overflow: "hidden", borderRadius: 18, border: "1px solid #e5e9ef", minHeight: 300 }}>
               <iframe title={`خريطة موقع ${siteName}`} src={mapEmbedUrl} width="100%" height="320" style={{ border: 0, display: "block" }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>
@@ -158,7 +159,7 @@ export default async function DealerPublicSite({ params }: Props) {
               <span style={{ color: theme.accent, fontWeight: 900 }}>زورونا</span>
               <h2 style={{ fontSize: 28, margin: "8px 0" }}>موقعنا على الخريطة</h2>
               <p style={{ color: "#748094", lineHeight: 1.9 }}>{dealer.address || "يمكنك الوصول إلينا بسهولة عبر خرائط Google."}</p>
-              {mapsUrl && <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: theme.primary, color: "white", borderRadius: 10, padding: "13px 18px", textDecoration: "none", fontWeight: 800 }}>افتح الاتجاهات في Google Maps ↗</a>}
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: theme.primary, color: "white", borderRadius: 10, padding: "13px 18px", textDecoration: "none", fontWeight: 800 }}>افتح الاتجاهات في Google Maps ↗</a>
             </div>
           </div>
         </section>
