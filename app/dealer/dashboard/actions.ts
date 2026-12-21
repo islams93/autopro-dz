@@ -32,6 +32,9 @@ export async function updateDealerSiteSettings(formData: FormData) {
   const appUrlRaw = String(formData.get("app_url") ?? "").trim();
   const logoUrl = String(formData.get("logo_url") ?? "").trim();
   const mapsUrlRaw = String(formData.get("maps_url") ?? "").trim();
+  const instagramUrlRaw = String(formData.get("instagram_url") ?? "").trim();
+  const facebookUrlRaw = String(formData.get("facebook_url") ?? "").trim();
+  const tiktokUrlRaw = String(formData.get("tiktok_url") ?? "").trim();
   const themeRaw = String(formData.get("site_theme") ?? "");
 
   let appUrl: string | null = null;
@@ -58,6 +61,22 @@ export async function updateDealerSiteSettings(formData: FormData) {
       redirect("/dealer/dashboard?error=site");
     }
   }
+
+
+  const validateSocialUrl = (raw: string, hosts: string[]): string | null => {
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+      if (parsed.protocol !== "https:" || !hosts.some((allowed) => host === allowed || host.endsWith("." + allowed))) throw new Error("Invalid social URL");
+      return parsed.toString();
+    } catch {
+      redirect("/dealer/dashboard?error=site");
+    }
+  };
+  const instagramUrl = validateSocialUrl(instagramUrlRaw, ["instagram.com"]);
+  const facebookUrl = validateSocialUrl(facebookUrlRaw, ["facebook.com", "fb.com"]);
+  const tiktokUrl = validateSocialUrl(tiktokUrlRaw, ["tiktok.com"]);
 
   const defaultTheme = { primary: "#17324d", accent: "#d7a84b", background: "#f4f6f8", text: "#17243a" };
   let siteTheme = defaultTheme;
@@ -89,6 +108,9 @@ export async function updateDealerSiteSettings(formData: FormData) {
     app_url: appUrl,
     logo_url: logoUrl || null,
     maps_url: mapsUrl,
+    instagram_url: instagramUrl,
+    facebook_url: facebookUrl,
+    tiktok_url: tiktokUrl,
     site_theme: siteTheme,
     updated_at: new Date().toISOString(),
   }).eq("id", dealer.id);
