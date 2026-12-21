@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import VehicleImages from "./VehicleImages";
+import DealerSiteSettings from "./DealerSiteSettings";
 import VehicleEditForm from "./VehicleEditForm";
 import VehicleLocationFields from "./VehicleLocationFields";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/login/actions";
-import { addVehicle, deleteVehicle, updateDealerProfile, updateLeadStatus, updateVehicle, updateVehicleStatus } from "./actions";
+import { addVehicle, deleteVehicle, updateDealerProfile, updateDealerSiteSettings, updateLeadStatus, updateVehicle, updateVehicleStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ const errors: Record<string,string> = {
   vehicle: "تعذر إضافة السيارة. تحقق من البيانات.",
   update: "تعذر حفظ تعديل السيارة. تحقق من البيانات والولاية والبلدية.",
   profile: "تعذر حفظ بيانات المعرض.",
+  site: "تعذر حفظ إعدادات الموقع. تحقق من رابط التطبيق وحاول مجدداً.",
   status: "تعذر تحديث حالة الإعلان.",
   delete: "تعذر حذف الإعلان.",
   lead: "تعذر تحديث حالة الطلب.",
@@ -67,6 +69,18 @@ export default async function DealerDashboard({ searchParams }: Props) {
             <label style={{ gridColumn: "1 / -1" }}>نبذة عن المعرض<textarea name="description" defaultValue={dealer.description ?? ""} rows={3} style={input}/></label>
             <div><button style={button}>حفظ بيانات المعرض</button></div>
           </form>
+        </section>
+        <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>موقع المعرض المستقل</h2>
+          <p style={{ color: "#667085", marginTop: 0 }}>خصص اسم موقعك وشعاره وأضف رابط تطبيقك، ثم شارك رابط المعرض مع زبائنك.</p>
+          <DealerSiteSettings
+            dealerId={dealer.id}
+            siteName={dealer.site_name ?? ""}
+            appUrl={dealer.app_url ?? ""}
+            logoUrl={dealer.logo_url ?? ""}
+            siteUrl={`${process.env.NEXT_PUBLIC_SITE_URL || "https://autopro-dz.onrender.com"}/d/${dealer.slug}`}
+            action={updateDealerSiteSettings}
+          />
         </section>
         <section style={{ background: "white", border: "1px solid #e5e9ef", borderRadius: 12, padding: 18, marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>إضافة سيارة</h2>
