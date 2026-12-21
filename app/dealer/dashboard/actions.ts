@@ -26,6 +26,47 @@ export async function updateDealerProfile(formData: FormData) {
   redirect("/dealer/dashboard?ok=1");
 }
 
+export async function updateDealerSiteSettings(formData: FormData) {
+  const { supabase, dealer } = await getActiveDealer();
+  const siteName = String(formData.get("site_name") ?? "").trim();
+  const appUrlRaw = String(formData.get("app_url") ?? "").trim();
+  const logoUrl = String(formData.get("logo_url") ?? "").trim();
+
+  let appUrl: string | null = null;
+  if (appUrlRaw) {
+    try {
+      const parsed = new URL(appUrlRaw);
+      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
+      appUrl = parsed.toString();
+    } catch {
+      redirect("/dealer/dashboard?error=site");
+    }
+  }
+
+  if (siteName.length > 100) redirect("/dealer/dashboard?error=site");
+  if (logoUrl) {
+    try {
+      const parsed = new URL(logoUrl);
+      const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!);
+      const expectedPath = `/storage/v1/object/public/vehicle-images/${dealer.id}/site/`;
+      if (parsed.protocol !== "https:" || parsed.host !== supabaseUrl.host || !parsed.pathname.includes(expectedPath)) {
+        redirect("/dealer/dashboard?error=site");
+      }
+    } catch {
+      redirect("/dealer/dashboard?error=site");
+    }
+  }
+
+  const { error } = await supabase.from("dealers").update({
+    site_name: siteName || null,
+    app_url: appUrl,
+    logo_url: logoUrl || null,
+    updated_at: new Date().toISOString(),
+  }).eq("id", dealer.id);
+  if (error) redirect("/dealer/dashboard?error=site");
+  redirect("/dealer/dashboard?ok=site");
+}
+
 export async function addVehicle(formData: FormData) {
   const { supabase, dealer } = await getActiveDealer();
   const brand = String(formData.get("brand") ?? "").trim();
