@@ -29,7 +29,7 @@ export default async function DealerPublicSite({ params }: Props) {
 
   const { data: dealer, error: dealerError } = await supabase
     .from("dealers")
-    .select("id,name,phone,address,description,logo_url,slug,site_name,app_url,is_active,maps_url,site_theme")
+    .select("id,name,phone,address,description,logo_url,slug,site_name,app_url,is_active,maps_url,site_theme,instagram_url,facebook_url,tiktok_url")
     .eq("slug", slug)
     .eq("is_active", true)
     .maybeSingle();
@@ -52,7 +52,13 @@ export default async function DealerPublicSite({ params }: Props) {
   const siteName = dealer.site_name?.trim() || dealer.name || "معرض سيارات";
   const appUrl = dealer.app_url && /^https?:\/\//i.test(dealer.app_url) ? dealer.app_url : null;
   const mapsUrl = dealer.maps_url && /^https?:\/\//i.test(dealer.maps_url) ? dealer.maps_url : null;
+
   const theme = safeTheme(dealer.site_theme);
+  const socialLinks = [
+    { name: "Instagram", url: dealer.instagram_url, symbol: "◎", background: "linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)", color: "#fff" },
+    { name: "Facebook", url: dealer.facebook_url, symbol: "f", background: "#1877f2", color: "#fff" },
+    { name: "TikTok", url: dealer.tiktok_url, symbol: "♪", background: "#111827", color: "#fff" },
+  ].filter((item) => item.url && /^https:\/\//i.test(item.url));
   const mapQuery = dealer.address?.trim() || siteName;
   const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
   const directionsUrl = mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
@@ -169,6 +175,10 @@ export default async function DealerPublicSite({ params }: Props) {
         <strong style={{ color: "white", fontSize: 19 }}>{siteName}</strong>
         {dealer.phone && <p style={{ margin: "10px 0" }}>للتواصل: <a href={`tel:${dealer.phone}`} style={{ color: "white" }}>{dealer.phone}</a></p>}
         {dealer.address && <p style={{ margin: "7px 0" }}>{dealer.address}</p>}
+
+        {socialLinks.length > 0 && <div aria-label="حسابات التواصل الاجتماعي" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap", margin: "18px 0" }}>
+          {socialLinks.map((item) => <a key={item.name} href={item.url!} target="_blank" rel="noopener noreferrer" aria-label={item.name} title={item.name} style={{ width: 48, height: 48, borderRadius: 16, display: "grid", placeItems: "center", background: item.background, color: item.color, textDecoration: "none", fontSize: 27, fontWeight: 900, boxShadow: "0 5px 14px rgba(0,0,0,.18)" }}>{item.symbol}</a>)}
+        </div>}
         <div style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
           {dealer.phone && <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" style={{ color: "#102a1c", background: "#25d366", padding: "11px 17px", borderRadius: 10, textDecoration: "none", fontWeight: 900 }}>تواصل عبر WhatsApp</a>}
           {mapsUrl && <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ color: "white", border: "1px solid rgba(255,255,255,.35)", padding: "11px 17px", borderRadius: 10, textDecoration: "none" }}>موقعنا على الخريطة</a>}
