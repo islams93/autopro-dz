@@ -84,7 +84,7 @@ export default function DealerSiteSettings({
       <label style={{ gridColumn: "1 / -1" }}>
         رابط موقع المحل على خرائط Google
         <input name="maps_url" type="url" defaultValue={mapsUrl} placeholder="ألصق رابط المشاركة من خرائط Google هنا" style={fieldStyle} />
-        <small style={{ display: "block", color: "#667085", marginTop: 5 }}>افتح خرائط Google، اختر المحل، ثم اضغط مشاركة وانسخ الرابط.</small>
+        <small style={{ display: "block", color: "#667085", marginTop: 5 }}>افتح خرائط Google، اختر المحل، ثم اضغط مشاركة وانسخ الرابط. لعرض الخريطة داخل الموقع، أدخل عنوان المحل أيضاً في قسم «بيانات المعرض».</small>
       </label>
 
       <div style={{ gridColumn: "1 / -1" }}>
