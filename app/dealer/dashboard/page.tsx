@@ -79,6 +79,9 @@ export default async function DealerDashboard({ searchParams }: Props) {
             appUrl={dealer.app_url ?? ""}
             logoUrl={dealer.logo_url ?? ""}
             mapsUrl={dealer.maps_url ?? ""}
+            instagramUrl={dealer.instagram_url ?? ""}
+            facebookUrl={dealer.facebook_url ?? ""}
+            tiktokUrl={dealer.tiktok_url ?? ""}
             theme={dealer.site_theme ?? { primary: "#17324d", accent: "#d7a84b", background: "#f4f6f8", text: "#17243a" }}
             siteUrl={`${process.env.NEXT_PUBLIC_SITE_URL || "https://autopro-dz.onrender.com"}/d/${dealer.slug}`}
             action={updateDealerSiteSettings}
