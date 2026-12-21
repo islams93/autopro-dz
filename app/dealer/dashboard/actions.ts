@@ -31,6 +31,8 @@ export async function updateDealerSiteSettings(formData: FormData) {
   const siteName = String(formData.get("site_name") ?? "").trim();
   const appUrlRaw = String(formData.get("app_url") ?? "").trim();
   const logoUrl = String(formData.get("logo_url") ?? "").trim();
+  const mapsUrlRaw = String(formData.get("maps_url") ?? "").trim();
+  const themeRaw = String(formData.get("site_theme") ?? "");
 
   let appUrl: string | null = null;
   if (appUrlRaw) {
@@ -41,6 +43,31 @@ export async function updateDealerSiteSettings(formData: FormData) {
     } catch {
       redirect("/dealer/dashboard?error=site");
     }
+  }
+
+  let mapsUrl: string | null = null;
+  if (mapsUrlRaw) {
+    try {
+      const parsed = new URL(mapsUrlRaw);
+      const host = parsed.hostname.toLowerCase();
+      const allowed = host === "maps.app.goo.gl" || host === "goo.gl" ||
+        host === "google.com" || host.endsWith(".google.com");
+      if (!["http:", "https:"].includes(parsed.protocol) || !allowed) throw new Error("Invalid Google Maps URL");
+      mapsUrl = parsed.toString();
+    } catch {
+      redirect("/dealer/dashboard?error=site");
+    }
+  }
+
+  const defaultTheme = { primary: "#17324d", accent: "#d7a84b", background: "#f4f6f8", text: "#17243a" };
+  let siteTheme = defaultTheme;
+  try {
+    const parsed = JSON.parse(themeRaw || "{}");
+    const isHex = (value: unknown) => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+    if (!isHex(parsed.primary) || !isHex(parsed.accent) || !isHex(parsed.background) || !isHex(parsed.text)) throw new Error("Invalid theme");
+    siteTheme = { primary: parsed.primary, accent: parsed.accent, background: parsed.background, text: parsed.text };
+  } catch {
+    redirect("/dealer/dashboard?error=site");
   }
 
   if (siteName.length > 100) redirect("/dealer/dashboard?error=site");
@@ -61,6 +88,8 @@ export async function updateDealerSiteSettings(formData: FormData) {
     site_name: siteName || null,
     app_url: appUrl,
     logo_url: logoUrl || null,
+    maps_url: mapsUrl,
+    site_theme: siteTheme,
     updated_at: new Date().toISOString(),
   }).eq("id", dealer.id);
   if (error) redirect("/dealer/dashboard?error=site");
