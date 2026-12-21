@@ -99,7 +99,9 @@ export default async function DealerPublicSite({ params }: Props) {
                 .filter((image: { image_url: string | null }) => image.image_url)
                 .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order);
               const imageUrl = images[0]?.image_url || "/car-placeholder.svg";
-              const location = [vehicle.communes?.name_ar, vehicle.wilayas?.name_ar].filter(Boolean).join("، ");
+              const commune = Array.isArray(vehicle.communes) ? vehicle.communes[0] : vehicle.communes;
+              const wilaya = Array.isArray(vehicle.wilayas) ? vehicle.wilayas[0] : vehicle.wilayas;
+              const location = [commune?.name_ar, wilaya?.name_ar].filter(Boolean).join("، ");
               return (
                 <article key={vehicle.id} style={{ overflow: "hidden", background: "white", border: "1px solid #e1e7ef", borderRadius: 14, boxShadow: "0 4px 16px rgba(16,24,40,.04)" }}>
                   <Link href={`/vehicles/${vehicle.id}`} style={{ color: "inherit", textDecoration: "none" }}>
