@@ -56,7 +56,9 @@ export async function updateDealerSiteSettings(formData: FormData) {
     const parsed = parseHttpUrl(mapsUrlRaw);
     const host = parsed?.hostname.toLowerCase() ?? "";
     const allowed = host === "maps.app.goo.gl" || host === "goo.gl" ||
-      host === "google.com" || host.endsWith(".google.com");
+      host === "google.com" || host.endsWith(".google.com") ||
+      host === "maps.apple" || host === "maps.apple.com" ||
+      host === "apple.com" || host.endsWith(".apple.com");
     if (!parsed || !allowed) redirect("/dealer/dashboard?error=site_maps");
     mapsUrl = parsed.toString();
   }
